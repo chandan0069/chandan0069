@@ -19,6 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Scheduled runs only, so pushes and manual runs don't add extra commits.
+      - name: Daily random commits (0-10)
+        if: github.event_name == 'schedule'
+        run: |
+          count=$((RANDOM % 11))
+          echo "Creating $count commits"
+          for ((i = 1; i <= count; i++)); do
+            git -c user.name="chandan0069" \
+                -c user.email="162810795+chandan0069@users.noreply.github.com" \
+                commit --allow-empty -m "chore: daily commit $i/$count [skip ci]"
+          done
+          git push
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -41,4 +54,6 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh SVG cards [skip ci]"
+          # Authored by the bot so the refresh doesn't count as a contribution.
+          commit_author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           file_pattern: "cards/*.svg data/contributions.json README.md"
